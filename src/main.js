@@ -207,8 +207,11 @@ function closeModal() {
 }
 
 function saveCurrentPlayer() {
-  const name = playerNameInput.value.trim();
-  if (!name) return;
+  const rawName = playerNameInput.value.trim();
+  if (!rawName) return;
+  
+  // Auto-capitalize properly (e.g., "john DOE" -> "John Doe")
+  const name = rawName.toLowerCase().replace(/\b\w/g, l => l.toUpperCase());
   
   const player = {
     id: editingPlayerId,

@@ -192,6 +192,25 @@ main {
   background: rgba(255,255,255,0.4);
 }
 
+/* Mobile Adjustments for Player Row */
+@media (max-width: 480px) {
+  .player-info {
+    padding: 0 12px;
+    font-size: 1.25rem;
+  }
+  .player-score {
+    min-width: 60px;
+    padding: 0 10px;
+    font-size: 1.5rem;
+  }
+  .player-controls {
+    width: 110px; /* 55px per button, well above Apple's 44px minimum touch target */
+  }
+  .control-btn {
+    font-size: 1.5rem;
+  }
+}
+
 /* Counter Overlay Animation */
 .counter-overlay {
   position: absolute;
@@ -368,6 +387,7 @@ dialog::backdrop {
   font-weight: 600;
   outline: none;
   font-family: inherit;
+  text-transform: capitalize;
 }
 
 #player-name-input:focus {
