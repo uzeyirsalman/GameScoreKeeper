@@ -7,7 +7,7 @@
   --border-color: #e8dfd1;
   --overlay-bg: rgba(0, 0, 0, 0.4);
   --btn-bg: #8b5cf6; /* Vibrant Lilac for regular buttons */
-  --header-btn-bg: linear-gradient(135deg, #06b6d4, #3b82f6, #8b5cf6); /* Cyan -> Blue -> Violet */
+  --header-btn-bg: linear-gradient(135deg, #6366f1, #d946ef, #ec4899); /* Indigo -> Fuchsia -> Pink */
   --btn-hover: #7c3aed;
   --btn-active: #6d28d9;
   --btn-text: #ffffff;
@@ -23,7 +23,7 @@
   --border-color: #334155;
   --overlay-bg: rgba(0, 0, 0, 0.6);
   --btn-bg: #a78bfa; /* Soft Lilac */
-  --header-btn-bg: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899); /* Blue -> Violet -> Pink */
+  --header-btn-bg: linear-gradient(135deg, #6366f1, #d946ef, #ec4899); /* Indigo -> Fuchsia -> Pink */
   --btn-hover: #8b5cf6;
   --btn-active: #7c3aed;
   --btn-text: #ffffff;
