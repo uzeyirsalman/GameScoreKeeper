@@ -6,7 +6,8 @@
   --panel-bg: #fffcf7;
   --border-color: #e8dfd1;
   --overlay-bg: rgba(0, 0, 0, 0.4);
-  --btn-bg: #8b5cf6; /* Vibrant Lilac */
+  --btn-bg: #8b5cf6; /* Vibrant Lilac for regular buttons */
+  --header-btn-bg: linear-gradient(135deg, #06b6d4, #3b82f6, #8b5cf6); /* Cyan -> Blue -> Violet */
   --btn-hover: #7c3aed;
   --btn-active: #6d28d9;
   --btn-text: #ffffff;
@@ -22,6 +23,7 @@
   --border-color: #334155;
   --overlay-bg: rgba(0, 0, 0, 0.6);
   --btn-bg: #a78bfa; /* Soft Lilac */
+  --header-btn-bg: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899); /* Blue -> Violet -> Pink */
   --btn-hover: #8b5cf6;
   --btn-active: #7c3aed;
   --btn-text: #ffffff;
@@ -74,7 +76,7 @@ header {
 }
 
 .header-btn {
-  background: var(--btn-bg);
+  background: var(--header-btn-bg);
   border: none;
   color: var(--btn-text);
   cursor: pointer;
@@ -88,10 +90,11 @@ header {
 }
 
 .header-btn:hover {
-  background-color: var(--btn-hover);
+  filter: brightness(1.1);
   transform: translateY(-1px);
 }
 .header-btn:active {
+  filter: brightness(0.9);
   transform: translateY(1px) scale(0.95);
 }
 
