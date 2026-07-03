@@ -395,7 +395,7 @@ function handleScoreClick(player, isPlus) {
   // Set timeout to commit
   activeCounters[player.id].timer = setTimeout(() => {
     commitScore(player);
-  }, 1500);
+  }, 2000);
 }
 
 function updateCounterOverlay(playerId, delta) {
