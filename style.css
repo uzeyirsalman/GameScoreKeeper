@@ -164,6 +164,18 @@ main {
   min-width: 80px;
   border-left: 2px solid rgba(0,0,0,0.1);
   border-right: 2px solid rgba(0,0,0,0.1);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.player-score:active,
+.player-score.holding {
+  background: rgba(255, 255, 255, 0.25);
+  transform: scale(0.96);
 }
 
 /* Controls */
@@ -185,6 +197,10 @@ main {
   display: flex;
   align-items: center;
   justify-content: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .control-btn:first-child {
@@ -395,6 +411,34 @@ dialog::backdrop {
 
 #player-name-input:focus {
   border-color: #3b82f6;
+}
+
+#player-score-input {
+  width: 100%;
+  padding: 16px;
+  border-radius: 8px;
+  border: 2px solid var(--border-color);
+  background: var(--bg-color);
+  color: var(--text-color);
+  font-size: 2.25rem;
+  font-weight: 800;
+  text-align: center;
+  outline: none;
+  font-family: inherit;
+}
+
+#player-score-input:focus {
+  border-color: #3b82f6;
+}
+
+#player-score-input::-webkit-outer-spin-button,
+#player-score-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+#player-score-input[type=number] {
+  -moz-appearance: textfield;
 }
 
 .color-picker {

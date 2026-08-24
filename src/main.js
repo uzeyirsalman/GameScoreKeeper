@@ -31,6 +31,13 @@ const confirmMessage = document.getElementById('confirm-message');
 const confirmCancelBtn = document.getElementById('confirm-cancel-btn');
 const confirmOkBtn = document.getElementById('confirm-ok-btn');
 
+const scoreModal = document.getElementById('score-modal');
+const scoreModalTitle = document.getElementById('score-modal-title');
+const playerScoreInput = document.getElementById('player-score-input');
+const scoreModalSaveBtn = document.getElementById('score-modal-save-btn');
+const scoreModalCancelBtn = document.getElementById('score-modal-cancel-btn');
+let editingScorePlayerId = null;
+
 // State
 let players = [];
 let sortMode = 'desc'; // 'desc', 'asc', 'original'
@@ -137,6 +144,16 @@ function setupEventListeners() {
   modalCancelBtn.addEventListener('click', closeModal);
   modalSaveBtn.addEventListener('click', saveCurrentPlayer);
   modalDeleteBtn.addEventListener('click', deleteCurrentPlayer);
+
+  // Score Modal Actions
+  scoreModalCancelBtn.addEventListener('click', closeScoreModal);
+  scoreModalSaveBtn.addEventListener('click', saveCustomScore);
+  playerScoreInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      saveCustomScore();
+    }
+  });
 }
 
 function setupColorPicker() {
@@ -263,6 +280,76 @@ function showConfirmDialog(title, message, isDanger = false) {
   });
 }
 
+// Score Modal Functions
+function openScoreModal(player) {
+  if (activeCounters[player.id]) {
+    commitScore(player);
+  }
+  editingScorePlayerId = player.id;
+  scoreModalTitle.textContent = `Set Score - ${player.name}`;
+  playerScoreInput.value = player.score;
+  scoreModal.showModal();
+  setTimeout(() => {
+    playerScoreInput.focus();
+    playerScoreInput.select();
+  }, 50);
+}
+
+function closeScoreModal() {
+  scoreModal.close();
+  editingScorePlayerId = null;
+}
+
+function saveCustomScore() {
+  if (!editingScorePlayerId) return;
+  const p = players.find(p => p.id === editingScorePlayerId);
+  if (!p) return;
+
+  const parsed = parseInt(playerScoreInput.value, 10);
+  const newScore = isNaN(parsed) ? 0 : parsed;
+
+  if (p.score !== newScore) {
+    if (settings.sound) playWhoosh();
+    p.score = newScore;
+    updatePlayerScore(p.id, newScore);
+    renderPlayers();
+  }
+
+  closeScoreModal();
+}
+
+function attachScoreLongPressListener(scoreEl, player) {
+  let timer = null;
+
+  function stop() {
+    scoreEl.classList.remove('holding');
+    if (timer) {
+      clearTimeout(timer);
+      timer = null;
+    }
+  }
+
+  function start(e) {
+    if (e.button !== undefined && e.button !== 0) return;
+    stop();
+    scoreEl.classList.add('holding');
+
+    timer = setTimeout(() => {
+      stop();
+      if (navigator.vibrate) {
+        try { navigator.vibrate(40); } catch (err) {}
+      }
+      openScoreModal(player);
+    }, 450);
+  }
+
+  scoreEl.addEventListener('pointerdown', start);
+  scoreEl.addEventListener('pointerup', stop);
+  scoreEl.addEventListener('pointercancel', stop);
+  scoreEl.addEventListener('pointerleave', stop);
+  scoreEl.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+
 // Sorting
 function cycleSortMode() {
   if (sortMode === 'desc') sortMode = 'asc';
@@ -340,9 +427,11 @@ function renderPlayers() {
 
     const plusBtn = row.querySelector('.plus-btn');
     const minusBtn = row.querySelector('.minus-btn');
+    const scoreArea = row.querySelector('.player-score');
 
-    plusBtn.addEventListener('click', () => handleScoreClick(player, true));
-    minusBtn.addEventListener('click', () => handleScoreClick(player, false));
+    attachScoreHoldListener(plusBtn, player, true);
+    attachScoreHoldListener(minusBtn, player, false);
+    attachScoreLongPressListener(scoreArea, player);
 
     playerList.appendChild(row);
   });
@@ -373,6 +462,64 @@ function renderPlayers() {
   });
 }
 
+function attachScoreHoldListener(btn, player, isPlus) {
+  let holdTimer = null;
+  let currentInterval = 220;
+  const minInterval = 45;
+  const acceleration = 0.85;
+
+  function stop() {
+    if (holdTimer) {
+      clearTimeout(holdTimer);
+      holdTimer = null;
+    }
+  }
+
+  function start(e) {
+    if (e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+    stop();
+
+    if (btn.setPointerCapture && e.pointerId !== undefined) {
+      try {
+        btn.setPointerCapture(e.pointerId);
+      } catch (err) {}
+    }
+
+    // Immediate first click
+    handleScoreClick(player, isPlus);
+
+    currentInterval = 220;
+    function tick() {
+      handleScoreClick(player, isPlus);
+      currentInterval = Math.max(minInterval, currentInterval * acceleration);
+      holdTimer = setTimeout(tick, currentInterval);
+    }
+
+    holdTimer = setTimeout(tick, 350);
+  }
+
+  function end(e) {
+    stop();
+    if (btn.releasePointerCapture && e.pointerId !== undefined) {
+      try {
+        btn.releasePointerCapture(e.pointerId);
+      } catch (err) {}
+    }
+  }
+
+  btn.addEventListener('pointerdown', start);
+  btn.addEventListener('pointerup', end);
+  btn.addEventListener('pointercancel', end);
+  btn.addEventListener('pointerleave', (e) => {
+    if (!btn.hasPointerCapture || !btn.hasPointerCapture(e.pointerId)) {
+      stop();
+    }
+  });
+  btn.addEventListener('click', (e) => e.preventDefault());
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+
 function handleScoreClick(player, isPlus) {
   if (settings.sound) playChime(isPlus);
   
@@ -395,7 +542,7 @@ function handleScoreClick(player, isPlus) {
   // Set timeout to commit
   activeCounters[player.id].timer = setTimeout(() => {
     commitScore(player);
-  }, 2000);
+  }, 1500);
 }
 
 function updateCounterOverlay(playerId, delta) {
