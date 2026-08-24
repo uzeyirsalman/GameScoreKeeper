@@ -154,6 +154,8 @@ function setupEventListeners() {
       saveCustomScore();
     }
   });
+
+  window.addEventListener('resize', updateScoreColumnWidth);
 }
 
 function setupColorPicker() {
@@ -377,6 +379,51 @@ function getSortedPlayers() {
   return arr;
 }
 
+// Dynamic column sizing
+function updateScoreColumnWidth() {
+  const scoreElements = playerList.querySelectorAll('.player-score');
+  if (scoreElements.length === 0) return;
+
+  const isMobile = window.innerWidth <= 480;
+  const maxDigits = Math.max(1, ...players.map(p => String(p.score).length));
+
+  // Dynamic font sizing so 4+ digits fit comfortably without overflowing
+  let fontSizeDesktop = '2rem';
+  let fontSizeMobile = '1.5rem';
+  let minBaseWidth = isMobile ? 60 : 80;
+
+  if (maxDigits === 3) {
+    fontSizeDesktop = '1.85rem';
+    fontSizeMobile = '1.4rem';
+    minBaseWidth = isMobile ? 68 : 88;
+  } else if (maxDigits === 4) {
+    fontSizeDesktop = '1.65rem';
+    fontSizeMobile = '1.25rem';
+    minBaseWidth = isMobile ? 76 : 98;
+  } else if (maxDigits === 5) {
+    fontSizeDesktop = '1.45rem';
+    fontSizeMobile = '1.15rem';
+    minBaseWidth = isMobile ? 86 : 108;
+  } else if (maxDigits >= 6) {
+    fontSizeDesktop = '1.25rem';
+    fontSizeMobile = '1.05rem';
+    minBaseWidth = isMobile ? 96 : 120;
+  }
+
+  playerList.style.setProperty('--score-font-size', isMobile ? fontSizeMobile : fontSizeDesktop);
+
+  // Clear column width so scrollWidth measures natural text width with font size applied
+  playerList.style.removeProperty('--score-column-width');
+
+  let maxW = minBaseWidth;
+  scoreElements.forEach(el => {
+    const w = el.scrollWidth + (isMobile ? 12 : 24);
+    if (w > maxW) maxW = w;
+  });
+
+  playerList.style.setProperty('--score-column-width', `${Math.ceil(maxW)}px`);
+}
+
 // Rendering
 function renderPlayers() {
   // Store previous bounding rects for FLIP animation
@@ -435,6 +482,9 @@ function renderPlayers() {
 
     playerList.appendChild(row);
   });
+
+  // Synchronize score column width to the widest score box
+  updateScoreColumnWidth();
 
   // Execute FLIP animation
   requestAnimationFrame(() => {

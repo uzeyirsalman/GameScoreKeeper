@@ -155,13 +155,18 @@ main {
 }
 
 .player-score {
-  font-size: 2rem;
+  font-size: var(--score-font-size, 2rem);
   font-weight: 800;
-  padding: 0 20px;
+  padding: 0 12px;
   display: flex;
   align-items: center;
   justify-content: center;
   min-width: 80px;
+  width: var(--score-column-width, 80px);
+  flex-shrink: 0;
+  box-sizing: border-box;
+  white-space: nowrap;
+  letter-spacing: -0.02em;
   border-left: 2px solid rgba(0,0,0,0.1);
   border-right: 2px solid rgba(0,0,0,0.1);
   cursor: pointer;
@@ -183,6 +188,7 @@ main {
   display: flex;
   flex-direction: row;
   width: 140px;
+  flex-shrink: 0;
 }
 
 .control-btn {
@@ -219,11 +225,15 @@ main {
   }
   .player-score {
     min-width: 60px;
-    padding: 0 10px;
-    font-size: 1.5rem;
+    width: var(--score-column-width, 60px);
+    padding: 0 6px;
+    font-size: var(--score-font-size, 1.5rem);
+    flex-shrink: 0;
+    white-space: nowrap;
   }
   .player-controls {
     width: 110px; /* 55px per button, well above Apple's 44px minimum touch target */
+    flex-shrink: 0;
   }
   .control-btn {
     font-size: 1.5rem;
